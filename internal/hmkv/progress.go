@@ -11,14 +11,14 @@ import (
 // Keeps track of the progress of the ripping and encoding processes.
 // Outputs the progress to the terminal.
 type progressTracker struct {
-	statuses          []titleStatus
-	mutex             sync.Mutex
-	err               error
-	ripFailures       []*TitleRipError
-	animationFrame    int // Shared animation frame for synchronized ellipsis
-	lastRefreshTime   time.Time
-	refreshInterval   time.Duration // Default: 200ms
-	pendingRefresh    bool          // True if data changed since last refresh
+	statuses        []titleStatus
+	mutex           sync.Mutex
+	err             error
+	ripFailures     []*TitleRipError
+	animationFrame  int // Shared animation frame for synchronized ellipsis
+	lastRefreshTime time.Time
+	refreshInterval time.Duration // Default: 200ms
+	pendingRefresh  bool          // True if data changed since last refresh
 }
 
 type statusValue uint8

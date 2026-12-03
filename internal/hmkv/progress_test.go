@@ -55,7 +55,7 @@ func TestGetAnimatedEllipsis(t *testing.T) {
 		{0, ".  "},
 		{1, ".. "},
 		{2, "..."},
-		{3, ".  "}, // default
+		{3, ".  "},  // default
 		{-1, ".  "}, // default
 	}
 

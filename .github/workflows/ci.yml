@@ -2,13 +2,49 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [release]
   pull_request:
-    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Vet (Windows)
+        run: GOOS=windows go vet ./...
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,6 +57,18 @@ jobs:
       - name: Test
         run: go test ./...
 
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
       - name: Build binaries
         run: make windows-amd64 linux-amd64
 
@@ -29,9 +77,11 @@ jobs:
         with:
           name: handymkv-windows-amd64
           path: bin/windows-amd64/handymkv.exe
+          retention-days: 7
 
       - name: Upload Linux binary
         uses: actions/upload-artifact@v4
         with:
           name: handymkv-linux-amd64
           path: bin/linux-amd64/handymkv
+          retention-days: 7

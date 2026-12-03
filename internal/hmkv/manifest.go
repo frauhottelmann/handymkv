@@ -41,12 +41,12 @@ type manifestAutomation struct {
 }
 
 type manifest struct {
-	AppVersion      string                `json:"app_version"`
-	Date            time.Time             `json:"date"`
-	Duration        string                `json:"duration"`
-	RawFilesDeleted bool                  `json:"raw_files_deleted"`
-	Discs           []manifestDisc        `json:"discs"`
-	Automations     []manifestAutomation  `json:"automations,omitempty"`
+	AppVersion      string               `json:"app_version"`
+	Date            time.Time            `json:"date"`
+	Duration        string               `json:"duration"`
+	RawFilesDeleted bool                 `json:"raw_files_deleted"`
+	Discs           []manifestDisc       `json:"discs"`
+	Automations     []manifestAutomation `json:"automations,omitempty"`
 }
 
 // getManifestDir returns ~/.config/handymkv/manifests/ on Unix or %APPDATA%\handymkv\manifests\ on Windows.
