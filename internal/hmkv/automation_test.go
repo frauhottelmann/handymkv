@@ -19,11 +19,11 @@ func TestValidateAutomationName(t *testing.T) {
 	}
 
 	invalid := []string{
-		"my/script",   // forward slash
-		"my\\script",  // backslash
-		"my..script",  // double dot
-		"../escape",   // parent dir traversal
-		"..\\escape",  // Windows parent dir traversal
+		"my/script",  // forward slash
+		"my\\script", // backslash
+		"my..script", // double dot
+		"../escape",  // parent dir traversal
+		"..\\escape", // Windows parent dir traversal
 	}
 	for _, name := range invalid {
 		if err := validateAutomationName(name); err == nil {
@@ -37,7 +37,7 @@ func TestBuildRunOutputData(t *testing.T) {
 	mkvDir := "/out/mkv"
 	duration := 65 * time.Second // 1m5s
 	titleCount := 3
-	totalRaw := int64(1024 * 1024 * 500) // 500 MB
+	totalRaw := int64(1024 * 1024 * 500)     // 500 MB
 	totalEncoded := int64(1024 * 1024 * 200) // 200 MB
 
 	t.Run("rawDeleted=true", func(t *testing.T) {
