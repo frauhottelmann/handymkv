@@ -1,0 +1,64 @@
+name: Nightly
+
+# Manually publishes a pre-release under the fixed tag "nightly".
+# Each run replaces the previous nightly release and moves the tag to the
+# commit it was started from. It is never marked as "latest", so install.sh
+# and the regular releases are not affected.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Determine version
+        id: version
+        run: echo "version=nightly-$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build all platforms
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: make all VERSION="$VERSION"
+
+      - name: Rename binaries for release
+        run: |
+          mv bin/linux-amd64/handymkv   bin/handymkv-linux-amd64
+          mv bin/linux-arm64/handymkv   bin/handymkv-linux-arm64
+          mv bin/darwin-amd64/handymkv  bin/handymkv-darwin-amd64
+          mv bin/darwin-arm64/handymkv  bin/handymkv-darwin-arm64
+          mv bin/windows-amd64/handymkv.exe bin/handymkv-windows-amd64.exe
+          mv bin/windows-arm64/handymkv.exe bin/handymkv-windows-arm64.exe
+          cd bin && sha256sum handymkv-* > checksums.txt
+
+      - name: Replace nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly \
+            --prerelease \
+            --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "Nightly ($VERSION)" \
+            --notes "Automatischer Entwicklungsstand von \`${GITHUB_REF_NAME}\` (Commit ${GITHUB_SHA}). Nicht für den produktiven Einsatz gedacht." \
+            bin/handymkv-* bin/checksums.txt
